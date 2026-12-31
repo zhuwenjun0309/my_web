@@ -1,0 +1,28 @@
+---
+// 标签列表（叶子组件）：展示名链接 + 文章数徽标；空数组渲染空态，不报错
+// 谁会调它：tags/index.astro（数据来自 getAllTags）
+import type { TagSummary } from '../lib/tags.ts';
+import { tagPath } from '../lib/urls.ts';
+
+interface Props {
+  /** 已由 getAllTags 归并排序的标签清单（count 降序 → slug 升序） */
+  tags: TagSummary[];
+}
+
+const { tags } = Astro.props;
+---
+
+{
+  tags.length === 0 ? (
+    <p class="empty">还没有标签。</p>
+  ) : (
+    <ul class="tag-list">
+      {tags.map((tag) => (
+        <li>
+          <a href={tagPath(tag.slug)}>{tag.tag}</a>
+          <span class="count">{tag.count}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}

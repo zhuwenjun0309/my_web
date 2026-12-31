@@ -1,0 +1,55 @@
+# CI：推 master 即构建 + 冒烟，全绿才发布到 GitHub Pages（AD-011）
+# 谁能改：只有主控/人；deploy 只读 dist/，不再构建第二遍
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一分支不并发发布：后一次排队而不是打断（打断会让 Pages 停在半成品）
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - name: 安装依赖
+        run: npm ci
+      # smoke 里的 S7/S13 需要真实浏览器；缺它这两项会记 SKIP 并让 smoke 返回 1
+      - name: 安装 Playwright 浏览器
+        run: npx playwright install --with-deps chromium
+      # 类型红线单独一步：S14 会在 smoke 里再查一次，但失败信息在这一步更早、更清楚
+      - name: 类型检查
+        run: npm run check
+      - name: 冒烟（build + S1–S16）
+        run: npm run smoke
+      - name: 上传 Pages 产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

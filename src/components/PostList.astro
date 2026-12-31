@@ -1,0 +1,47 @@
+---
+// 文章列表（叶子组件）：每项＝标题链接 + 日期 +（可选）标签链接；不取数、不排序，顺序由调用方决定
+// 谁会调它：posts/index.astro（带标签）、tags/[tag].astro（标签页内的文章）
+import type { Post } from '../lib/posts.ts';
+import { postTitle, formatDate } from '../lib/posts.ts';
+import { postPath, tagPath } from '../lib/urls.ts';
+import { postTags } from '../lib/tags.ts';
+
+interface Props {
+  /** 已由调用方排好序的文章（日期倒序）；本组件不再排序 */
+  posts: Post[];
+  /** 是否显示每篇的标签链接（列表页显式传 true；首页/标签页不传，默认不显示） */
+  showTags?: boolean;
+}
+
+const { posts, showTags = false } = Astro.props;
+---
+
+{
+  posts.length === 0 ? (
+    <p class="empty">还没有文章。</p>
+  ) : (
+    <ul class="post-list">
+      {posts.map((post) => {
+        // 每篇只算一次标签：下面同时要用它的长度和内容
+        const tags = showTags ? postTags(post) : [];
+        return (
+          <li>
+            <a class="post-link" href={postPath(post.id)}>
+              {postTitle(post)}
+            </a>
+            <time class="post-date" datetime={formatDate(post.data.date)}>
+              {formatDate(post.data.date)}
+            </time>
+            {tags.length > 0 && (
+              <span class="post-tags">
+                {tags.map((tag) => (
+                  <a href={tagPath(tag.slug)}>{tag.tag}</a>
+                ))}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

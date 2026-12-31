@@ -1,0 +1,17 @@
+---
+// 页头：站名（回首页）＋ 主导航（文章／标签／RSS）＋ 主题切换按钮
+// 谁会调它：BaseLayout.astro（全站每页都有，404 页也照常渲染站点标识）
+import { SITE_TITLE } from '../consts.ts';
+import { homePath, postsIndexPath, tagsIndexPath, rssPath } from '../lib/urls.ts';
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<header class="site-header">
+  <a class="site-title" href={homePath()}>{SITE_TITLE}</a>
+  <nav class="site-nav" aria-label="主导航">
+    <a href={postsIndexPath()}>文章</a>
+    <a href={tagsIndexPath()}>标签</a>
+    <a href={rssPath()}>RSS</a>
+    <ThemeToggle />
+  </nav>
+</header>

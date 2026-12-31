@@ -1,0 +1,18 @@
+---
+// 标签索引页（FR-014）：全部标签 + 文章数；数据由 getAllTags 归并排序，页面不自算（AD-016）
+// 谁会调它：Astro 路由 '/tags/'（产物 dist/tags/index.html）
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagList from '../../components/TagList.astro';
+import { getSortedPosts } from '../../lib/posts.ts';
+import { getAllTags } from '../../lib/tags.ts';
+import { formatPageTitle } from '../../lib/titles.ts';
+
+const posts = await getSortedPosts();
+const tags = getAllTags(posts);
+---
+
+<BaseLayout title={formatPageTitle('标签')} description="按标签浏览全部文章。">
+  <h1>标签</h1>
+  <p class="lead">每篇文章 frontmatter 的 tags 字段会出现在这里。</p>
+  <TagList tags={tags} />
+</BaseLayout>

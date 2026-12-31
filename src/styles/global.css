@@ -1,0 +1,342 @@
+/* 全站样式：两套色板 + 排版 + 防溢出 + 响应式（详细设计 §4.3 的六个小节顺序）
+   谁会调它：被 src/layouts/BaseLayout.astro 引入，Astro 资产管线输出 dist/_astro/*.css 并自动带 base 前缀
+   规则：正文元素一律用 var(--*)，.prose 内禁止出现十六进制色值（否则暗色下刺眼） */
+
+/* ── 1) 两套色板 ─────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --fg: #1a1a1a; --fg-muted: #555b60; --accent: #0b6bcb;
+  --border: #e2e5e9; --code-bg: #f4f5f7; --link: #0b5cad; --selection: #cfe6ff;
+}
+/* ① 没手动选过策略时，跟随系统 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0f1216; --fg: #e6e8eb; --fg-muted: #9aa3ad; --accent: #6cb6ff;
+    --border: #2a2f36; --code-bg: #171b21; --link: #8ecbff; --selection: #264a6b;
+  }
+}
+/* ② 手动选了「暗」（系统可能是亮的，故必须单列一块）；改一处必须改另一处（AD-014） */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1216; --fg: #e6e8eb; --fg-muted: #9aa3ad; --accent: #6cb6ff;
+  --border: #2a2f36; --code-bg: #171b21; --link: #8ecbff; --selection: #264a6b;
+}
+
+/* ── 2) 基础重置与排版 ──────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 1.6em 0 0.6em;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+p {
+  margin: 0.9em 0;
+}
+
+ul,
+ol {
+  padding-left: 1.4em;
+}
+
+/* ── 3) 布局 ────────────────────────────────────────────────────────────── */
+.wrap {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 1.25rem 0 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.site-title {
+  color: var(--fg);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.site-title:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+}
+
+main {
+  display: block;
+  padding: 1.5rem 0 2rem;
+}
+
+.site-footer {
+  padding: 1.25rem 0 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 0.9rem;
+}
+
+.site-footer p {
+  margin: 0.25em 0;
+}
+
+.site-footer .footer-note {
+  font-size: 0.85rem;
+}
+
+/* ── 4) 组件 ────────────────────────────────────────────────────────────── */
+.lead {
+  color: var(--fg-muted);
+  font-size: 1.05rem;
+}
+
+.post-list,
+.tag-list {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.post-list li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-list li:last-child {
+  border-bottom: 0;
+}
+
+.post-link {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.post-date {
+  margin-left: 0.6rem;
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-left: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.post-tags a {
+  padding: 0 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-muted);
+}
+
+.post-tags a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tag-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tag-list li:last-child {
+  border-bottom: 0;
+}
+
+.tag-list .count {
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-toggle {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--code-bg);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.post-meta {
+  color: var(--fg-muted);
+  font-size: 0.9rem;
+}
+
+.empty {
+  color: var(--fg-muted);
+}
+
+/* ── 5) 正文 .prose ─────────────────────────────────────────────────────── */
+.prose {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.prose h2 {
+  margin-top: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.25rem;
+}
+
+.prose h3 {
+  margin-top: 1.6em;
+  font-size: 1.1rem;
+}
+
+.prose a {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.prose code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg);
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.9em;
+}
+
+.prose blockquote {
+  margin: 1.2em 0;
+  padding: 0.2em 1em;
+  border-left: 3px solid var(--border);
+  color: var(--fg-muted);
+}
+
+.prose img,
+.prose svg,
+.prose video {
+  max-width: 100%;
+  height: auto;
+}
+
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  padding: 0.4em 0.7em;
+  border: 1px solid var(--border);
+}
+
+.prose hr {
+  margin: 2em 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* ── 6) 响应式与防溢出 ─────────────────────────────────────────────────── */
+
+/* 硬规则：html/body 不设 overflow-x（禁止用 hidden 掩盖溢出，AC-09 才有意义）；
+   长英文串/URL、代码块、宽表各自内部消化，见上方 .prose 与 pre/table 规则 */
+@media (max-width: 420px) {
+  body {
+    font-size: 0.975rem;
+    line-height: 1.7;
+  }
+
+  .wrap {
+    padding: 0 0.75rem;
+  }
+
+  .site-header {
+    padding-top: 1rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  .post-date {
+    display: block;
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,15 @@
+---
+// 文章列表页（FR-002）：全部文章，按日期倒序，带标签链接；空态由 PostList 负责
+// 谁会调它：Astro 路由 '/posts/'（产物 dist/posts/index.html）
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getSortedPosts } from '../../lib/posts.ts';
+import { formatPageTitle } from '../../lib/titles.ts';
+
+const posts = await getSortedPosts();
+---
+
+<BaseLayout title={formatPageTitle('文章列表')} description="全部文章，按发布时间倒序。">
+  <h1>文章列表</h1>
+  <PostList posts={posts} showTags={true} />
+</BaseLayout>

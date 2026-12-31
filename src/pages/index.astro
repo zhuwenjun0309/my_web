@@ -1,0 +1,20 @@
+---
+// 首页（FR-001/FR-009）：站名 + 一句说明 + 一个去列表页的入口；取数经 lib（AD-016），正文不再自拟文案
+// 谁会调它：Astro 路由 '/'（产物 dist/index.html）
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE, SITE_TAGLINE } from '../consts.ts';
+import { getSortedPosts } from '../lib/posts.ts';
+import { formatPageTitle } from '../lib/titles.ts';
+import { postsIndexPath } from '../lib/urls.ts';
+
+const posts = await getSortedPosts();
+---
+
+<BaseLayout title={formatPageTitle()}>
+  <h1>{SITE_TITLE}</h1>
+  <p class="lead">{SITE_TAGLINE}</p>
+
+  <p>
+    <a href={postsIndexPath()}>查看全部文章（{posts.length} 篇）→</a>
+  </p>
+</BaseLayout>

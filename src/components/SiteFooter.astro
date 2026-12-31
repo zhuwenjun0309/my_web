@@ -1,0 +1,11 @@
+---
+// 页脚：只有一行版权「© <年份> <SITE_TITLE>」（详设 v1.3 删掉了自创的第二行说明文字）
+// 谁会调它：BaseLayout.astro
+import { SITE_TITLE } from '../consts.ts';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <p>© {year} {SITE_TITLE}</p>
+</footer>

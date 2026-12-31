@@ -1,0 +1,50 @@
+---
+// 文章详情页（FR-003/FR-004）：标题 + 日期/标签 + 可选摘要 + 正文 + 回列表入口
+// 谁会调它：Astro 路由 '/posts/<slug>/'，每个 .md 一条（getStaticPaths 来自内容集合，覆盖全部文章）
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import type { Post } from '../../lib/posts.ts';
+import { postTitle, formatDate } from '../../lib/posts.ts';
+import { formatPageTitle } from '../../lib/titles.ts';
+import { postsIndexPath, tagPath } from '../../lib/urls.ts';
+import { postTags } from '../../lib/tags.ts';
+
+/** 路由表：每篇 .md 一条，params.slug 取内容集合 id（文件名去扩展名） */
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+// Astro 7 的正文渲染入口是 render(post)（entry.render() 已废弃）
+const { Content } = await render(post);
+const date = formatDate(post.data.date);
+const tags = postTags(post);
+---
+
+<BaseLayout title={formatPageTitle(postTitle(post))} description={post.data.description}>
+  <h1>{postTitle(post)}</h1>
+
+  <p class="post-meta">
+    <time datetime={date}>{date}</time>
+    {tags.length > 0 && (
+      <span class="post-tags">
+        标签：{tags.map((tag) => <a href={tagPath(tag.slug)}>{tag.tag}</a>)}
+      </span>
+    )}
+  </p>
+
+  {post.data.description && <p class="lead">{post.data.description}</p>}
+
+  <article class="prose">
+    <Content />
+  </article>
+
+  <p>
+    <a href={postsIndexPath()}>← 回到文章列表</a>
+  </p>
+</BaseLayout>

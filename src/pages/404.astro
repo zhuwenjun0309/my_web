@@ -1,0 +1,15 @@
+---
+// 404 页（FR-005）：站点标识（页头照常渲染）+ 一句说明 + 回首页链接；纯静态文案，不取数
+// 谁会调它：Astro 对静态站的特殊约定 → 产物 dist/404.html，托管在未知路径时回落至此并保持 404 状态码
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPageTitle } from '../lib/titles.ts';
+import { homePath } from '../lib/urls.ts';
+---
+
+<BaseLayout title={formatPageTitle('页面不存在')} description="这个地址没有内容。">
+  <h1>页面不存在</h1>
+  <p>这个地址没有内容，可能是链接写错了。</p>
+  <p>
+    <a href={homePath()}>回到首页</a>
+  </p>
+</BaseLayout>

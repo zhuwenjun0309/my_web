@@ -48,6 +48,7 @@
 
 > 框架自身的平台注意事项在 `platform-facts.md`，不在这里重复。
 
+> **出厂缺失件（D-009）**：`standards/` 全目录、`docs/PROJECT.md`、`docs/REPO_CONVENTIONS.md`、`TEST_STANDARDS.md`、`ARCHITECTURE.md`、`SECURITY.md`、`OPS.md` 在本仓库**不存在**（qa 全盘核实，selfcheck 不查这几件）。作业真源＝`PROJECT.md §2`＋`DOC_CONVENTIONS.md`＋`templates/测试报告.md`，**不补写、不虚构**。
 ## 6. 回退记录
 
 - 回退计数：0 / 5（同一问题回退上限 5 次，到顶停下问用户；每次回退加一行：日期、原因、教训）
@@ -58,6 +59,6 @@
 > 验收证据写产物路径与结论一行。新条目追加在文件末尾。
 
 ### 变更 #1：个人网站骨架（2026-12-31）
-状态：进行中
-变更内容：交付可运行的个人网站静态骨架——首页、文章列表页、单篇文章页、404 页、Markdown 内容集合、响应式布局、`npm run smoke` 冒烟脚本、GitHub Actions 自动发布到 GitHub Pages；首期不含具体内容主题（用户明确未定，D-001）。
-验收证据：待补（`agentteam-next/workspace/deliverables/测试报告.md`）
+状态：进行中（本地验收通过，待 push 后复核 AC-12/AC-13）
+变更内容：交付可运行的个人网站静态骨架——首页、文章列表页、单篇文章页、404 页、Markdown 内容集合、响应式布局、`npm run smoke` 冒烟脚本、GitHub Actions 自动发布到 GitHub Pages；按用户拍板追加**暗色模式＋标签分类＋RSS 订阅**（D-007/D-008，FR-013～FR-015 全部升 M）；站名/说明/示例文章已拍板（D-005/D-006）；首期不含评论、搜索、后台、统计。
+验收证据：`agentteam-next/workspace/deliverables/测试报告.md`（17 条 AC：**15 通过 / 0 失败 / 2 阻塞**——AC-12/AC-13 缺远端，按 D-011 待 push 后复核；绑定工作区指纹 `b7ff4fec…`）＋ `workspace/review/代码审查.md`（critical 0 / major 2 / minor 7，major 两条属预算数字，已按 D-012 改契约）＋ `workspace/deliverables/deploy/上线检查单.md`（221 行）。主控独立复跑：`npm run build` rc=0、`npm run check` 0 errors、`npm run smoke` **PASS=16** 全绿

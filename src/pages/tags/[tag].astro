@@ -1,0 +1,37 @@
+---
+// 标签详情页（FR-014）：某标签下的全部文章；路由来自 getAllTags 的 slug，条目来自 postsOfTag（AD-016）
+// 谁会调它：Astro 路由 '/tags/<tagSlug>/'；中文 slug 会落成 dist/tags/<中文>/index.html，URL 由浏览器编码
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import type { Post } from '../../lib/posts.ts';
+import { getSortedPosts } from '../../lib/posts.ts';
+import type { TagSummary } from '../../lib/tags.ts';
+import { getAllTags, postsOfTag } from '../../lib/tags.ts';
+import { formatPageTitle } from '../../lib/titles.ts';
+import { tagsIndexPath } from '../../lib/urls.ts';
+
+/** 每个标签一条路由；posts 已按日期倒序传入，postsOfTag 保序输出，故标签页与列表页口径一致 */
+export async function getStaticPaths() {
+  const posts = await getSortedPosts();
+  return getAllTags(posts).map((summary) => ({
+    params: { tag: summary.slug },
+    props: { summary, posts: postsOfTag(posts, summary.slug) },
+  }));
+}
+
+interface Props {
+  summary: TagSummary;
+  posts: Post[];
+}
+
+const { summary, posts } = Astro.props;
+---
+
+<BaseLayout title={formatPageTitle(`标签：${summary.tag}`)} description={`标签「${summary.tag}」下的全部文章。`}>
+  <h1>标签：{summary.tag}</h1>
+  <p class="post-meta">共 {summary.count} 篇</p>
+  <PostList posts={posts} />
+  <p>
+    <a href={tagsIndexPath()}>← 所有标签</a>
+  </p>
+</BaseLayout>

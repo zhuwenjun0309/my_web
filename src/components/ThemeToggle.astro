@@ -1,0 +1,15 @@
+---
+// 主题切换按钮：初始 hidden，由 BaseLayout 的内联脚本解隐藏并绑事件（禁 JS 时按钮根本不出现，不存在死按钮）
+// 谁会调它：SiteHeader.astro；id 供内联脚本与 AC-15 的 Playwright 脚本 click('#theme-toggle') 使用，
+// data-theme-toggle 供 AC-15 ① 的 grep 判定「切换控件存在」，两者都不能省
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  hidden
+  aria-label="切换配色主题"></button>
+<!-- 按钮内文字刻意不写死：文案由 BaseLayout 的内联脚本按当前状态写入（AC-15 ④ 要求构建产物里没有硬写文案，
+     同时 S13 ② 又断言按钮上能看到「跟随系统」——文案只能由脚本落 DOM） -->

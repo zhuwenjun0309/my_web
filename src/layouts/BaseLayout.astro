@@ -1,0 +1,85 @@
+---
+// 全站外壳：<head> 全套（charset/viewport/title/description/RSS alternate/CSS）＋ 主题内联脚本 ＋ 页头/主体/页脚
+// 谁会调它：所有页面（title 必须是已经用 formatPageTitle() 拼好的完整字符串，本层不再拼接）
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_LANG } from '../consts.ts';
+import { rssPath } from '../lib/urls.ts';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/global.css';
+
+interface Props {
+  /** 完整页面标题（含站名）；空值由调用方 formatPageTitle() 兜底，模板不做二次处理 */
+  title: string;
+  /** 页面级 description；缺省用 SITE_DESCRIPTION */
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE_LANG}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description ?? SITE_DESCRIPTION} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={rssPath()} />
+    <!--
+      主题脚本：全站唯一客户端 JS（AD-013）。必须 is:inline 且留在 <head>——普通 script 标签会被打包成模块并延迟执行，
+      那时首屏已绘制，「先亮后暗」的闪烁就避免不了。它只做三件事：读 localStorage、写 <html data-theme>、切按钮文案。
+    -->
+    <script is:inline>
+      (function () {
+        var KEY = 'theme'; // 与 src/consts.ts 的 THEME_STORAGE_KEY 同值（内联脚本无法 import）
+        var root = document.documentElement;
+        function stored() {
+          try {
+            var v = localStorage.getItem(KEY);
+            return v === 'light' || v === 'dark' ? v : null;
+          } catch (e) {
+            return null; // 隐私模式/被禁用：等同「跟随系统」，不冒泡
+          }
+        }
+        function apply(mode) {
+          if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+          else root.removeAttribute('data-theme');
+        }
+        apply(stored()); // ① 首屏前应用，防闪烁 —— 这一行是整段脚本存在的理由
+        var ORDER = [null, 'dark', 'light']; // ② 三态循环顺序：首次点击＝暗，其次亮，再回跟随系统
+        // 按钮文案一律由这里写进 DOM（HTML 里不硬写）：三种模式各自一句，改文案只改这一处
+        var LABEL = { null: '主题：跟随系统', light: '主题：亮', dark: '主题：暗' };
+        document.addEventListener('DOMContentLoaded', function () {
+          var btn = document.getElementById('theme-toggle');
+          if (!btn) return; // 没有按钮（例如将来某个极简页）就安静退出
+          function sync(mode) {
+            btn.textContent = LABEL[mode];
+            btn.setAttribute('aria-label', LABEL[mode] + '，点击切换');
+          }
+          sync(stored());
+          btn.hidden = false; // ③ 只有 JS 可用时才露出按钮，禁 JS 时不存在死按钮
+          btn.addEventListener('click', function () {
+            var next = ORDER[(ORDER.indexOf(stored()) + 1) % ORDER.length];
+            try {
+              if (next === null) localStorage.removeItem(KEY);
+              else localStorage.setItem(KEY, next);
+            } catch (e) {
+              /* 写入失败（隐私模式）：本次点击仍然生效，只是不记忆 */
+            }
+            apply(next);
+            sync(next);
+          });
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <SiteHeader />
+      <main id="main">
+        <slot />
+      </main>
+      <SiteFooter />
+    </div>
+  </body>
+</html>
