@@ -1,0 +1,41 @@
+# .gitattributes —— 统一换行与二进制识别
+#
+# 复制到【项目根】并改名为 .gitattributes（本文件故意没带点前缀，免得被当成隐藏文件漏掉）
+#
+# 为什么必须有：Windows 上 git 的 core.autocrlf 默认会把文本转成 CRLF，
+# 于是 shell 脚本开头多出 \r，bash 报 `$'\r': command not found`——
+# 报错信息完全看不出是换行符的问题，能查半天。
+
+# 默认：所有文本用 LF，且由 git 自动判断哪些是文本
+* text=auto eol=lf
+
+# 脚本必须是 LF，否则跑不了
+*.sh    text eol=lf
+*.bash  text eol=lf
+
+# Windows 自带格式的脚本保持 CRLF（bat/cmd 用 LF 会出问题）
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# 二进制：告诉 git 别做换行转换、别做文本 diff
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.zip   binary
+*.tar   binary
+*.gz    binary
+*.7z    binary
+*.exe   binary
+*.dll   binary
+*.so    binary
+*.a     binary
+*.o     binary
+*.bin   binary
+*.img   binary
+
+# Markdown 也统一 LF，避免 diff 里出现整片「改了又没改」
+*.md    text eol=lf
