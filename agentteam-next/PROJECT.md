@@ -59,6 +59,6 @@
 > 验收证据写产物路径与结论一行。新条目追加在文件末尾。
 
 ### 变更 #1：个人网站骨架（2026-12-31）
-状态：进行中（本地验收通过，待 push 后复核 AC-12/AC-13）
+状态：已上线（https://zhuwenjun0309.github.io/my_web/，Pages 已启用、Actions 自动发布，`master`=fa827db，run 52934723665 双 job 全 success）
 变更内容：交付可运行的个人网站静态骨架——首页、文章列表页、单篇文章页、404 页、Markdown 内容集合、响应式布局、`npm run smoke` 冒烟脚本、GitHub Actions 自动发布到 GitHub Pages；按用户拍板追加**暗色模式＋标签分类＋RSS 订阅**（D-007/D-008，FR-013～FR-015 全部升 M）；站名/说明/示例文章已拍板（D-005/D-006）；首期不含评论、搜索、后台、统计。
-验收证据：`agentteam-next/workspace/deliverables/测试报告.md`（17 条 AC：**15 通过 / 0 失败 / 2 阻塞**——AC-12/AC-13 缺远端，按 D-011 待 push 后复核；绑定工作区指纹 `b7ff4fec…`）＋ `workspace/review/代码审查.md`（critical 0 / major 2 / minor 7，major 两条属预算数字，已按 D-012 改契约）＋ `workspace/deliverables/deploy/上线检查单.md`（221 行）。主控独立复跑：`npm run build` rc=0、`npm run check` 0 errors、`npm run smoke` **PASS=16** 全绿
+验收证据：`agentteam-next/workspace/deliverables/测试报告.md`（**17 条 AC 全部通过 / 0 失败 / 0 阻塞**；正文为 qa 独立验收 15/0/2 阻塞，附录取主控线上复核解除 AC-12/AC-13）＋ `workspace/review/代码审查.md`（critical 0 / major 2 / minor 7，major 两条属预算数字，已按 D-012 改契约）＋ `workspace/deliverables/deploy/上线检查单.md`（221 行）。复跑口径：`npm run build` rc=0、`npm run check` 0 errors、`npm run smoke` PASS=16；CI 同口径在 GitHub 托管机器上再跑一遍亦全 green。
